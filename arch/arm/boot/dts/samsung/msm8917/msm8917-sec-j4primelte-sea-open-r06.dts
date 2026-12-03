@@ -11374,8 +11374,8 @@
 			input_booster,cpu_freqs = <0x10b300>;
 			input_booster,hmp_boost = <0x1>;
 			input_booster,bimc_freqs = <0x0>;
-			input_booster,head_times = <0x1f4>;
-			input_booster,tail_times = <0x1f4>;
+			input_booster,head_times = <0xc8>;
+			input_booster,tail_times = <0x96>;
 		};
 
 		booster_key@2 {
@@ -11386,7 +11386,7 @@
 			input_booster,hmp_boost = <0x0>;
 			input_booster,bimc_freqs = <0x0>;
 			input_booster,head_times = <0x0>;
-			input_booster,tail_times = <0x1f4>;
+			input_booster,tail_times = <0x96>;
 		};
 
 		booster_key@3 {
@@ -11396,19 +11396,19 @@
 			input_booster,cpu_freqs = <0x130b00 0x130b00 0x10b300>;
 			input_booster,hmp_boost = <0x1 0x1 0x0>;
 			input_booster,bimc_freqs = <0x0 0x0 0x0>;
-			input_booster,head_times = <0xc8 0xc8 0x0>;
-			input_booster,tail_times = <0x0 0x0 0x12c>;
+			input_booster,head_times = <0x96 0x96 0x0>;
+			input_booster,tail_times = <0x0 0x0 0x96>;
 		};
 
 		booster_key@4 {
 			input_booster,label = "MULTITOUCH";
 			input_booster,type = <0x3>;
 			input_booster,levels = <0x1 0x2>;
-			input_booster,cpu_freqs = <0x1560a8 0x130b00>;
+			input_booster,cpu_freqs = <0x1560a8 0x10b300>;
 			input_booster,hmp_boost = <0x1 0x1>;
 			input_booster,bimc_freqs = <0x0 0x0>;
-			input_booster,head_times = <0x12c 0x0>;
-			input_booster,tail_times = <0x0 0x2bc>;
+			input_booster,head_times = <0xc8 0x0>;
+			input_booster,tail_times = <0x0 0x12c>;
 		};
 
 		booster_key@6 {
@@ -11533,8 +11533,8 @@
 		battery,swelling_drop_float_voltage = <0x1036>;
 		battery,swelling_high_rechg_voltage = <0xfa0>;
 		battery,swelling_low_rechg_voltage = <0xfa0>;
-		battery,siop_input_limit_current = <0x3e8>;
-		battery,siop_charging_limit_current = <0x3e8>;
+		battery,siop_input_limit_current = <0x44c>;
+		battery,siop_charging_limit_current = <0x4b0>;
 		battery,chg_float_voltage = <0x10fe>;
 		battery,mivr_voltage = <0x1>;
 		battery,cisd_max_voltage_thr = <0x1388>;
@@ -11580,7 +11580,7 @@
 			fuelgauge,capacity_full = <0xce4>;
 			fuelgauge,type_str = "SDI";
 			fuelgauge,model_type = <0x1>;
-			fuelgauge,fg_log_enable = <0x1>;
+			fuelgauge,fg_log_enable = <0x0>;
 		};
 	};
 
@@ -11600,13 +11600,13 @@
 	};
 
 	cable-info {
-		default_input_current = <0x3e8>;
-		default_charging_current = <0x4b0>;
+		default_input_current = <0x60e>;
+		default_charging_current = <0x6a4>;
 		full_check_current_1st = <0x145>;
 		full_check_current_2nd = <0xaf>;
 
 		current_group_1 {
-			cable_number = <0x1 0x2 0x4 0x13 0x15 0x16 0x17 0x1e>;
+			cable_number = <0x0 0x1 0x2 0x4 0x13 0x15 0x16 0x17 0x1e>;
 			input_current = <0x1f4>;
 			charging_current = <0x1f4>;
 		};
@@ -11670,6 +11670,12 @@
 			input_current = <0x1f4>;
 			charging_current = <0x4e2>;
 		};
+
+			current_group_12 {
+				cable_number = <0x3>;
+				input_current = <0x60e>;
+				charging_current = <0x6a4>;
+			};
 	};
 
 	muic {
