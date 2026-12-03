@@ -4737,6 +4737,8 @@ ssize_t sec_bat_show_attrs(struct device *dev,
 		{
 			int tune_cable = is_nocharge_type(battery->cable_type) ?
 				SEC_BATTERY_CABLE_TA : battery->cable_type;
+			if (tune_cable < 0 || tune_cable >= SEC_BATTERY_CABLE_MAX)
+				tune_cable = SEC_BATTERY_CABLE_TA;
 			ret = battery->pdata->charging_current[tune_cable].input_current_limit;
 		}
 		pr_info("%s input charge current = %d mA",__func__, ret);
@@ -4747,6 +4749,8 @@ ssize_t sec_bat_show_attrs(struct device *dev,
 		{
 			int tune_cable = is_nocharge_type(battery->cable_type) ?
 				SEC_BATTERY_CABLE_TA : battery->cable_type;
+			if (tune_cable < 0 || tune_cable >= SEC_BATTERY_CABLE_MAX)
+				tune_cable = SEC_BATTERY_CABLE_TA;
 			ret = battery->pdata->charging_current[tune_cable].fast_charging_current;
 		}
 		pr_info("%s fast charge current = %d mA",__func__, ret);
@@ -8150,8 +8154,10 @@ static int sec_bat_parse_dt(struct device *dev,
 
 			len = len / sizeof(u32);
 
-			for (i = 0; i <= len; i++) {
+			for (i = 0; i < len; i++) {
 				ret = of_property_read_u32_index(child, "cable_number", i, &temp);
+				if (ret || temp >= SEC_BATTERY_CABLE_MAX)
+					continue;
 				pdata->charging_current[temp].input_current_limit = (unsigned int)input_current;
 				pdata->charging_current[temp].fast_charging_current = (unsigned int)charging_current;
 			}
