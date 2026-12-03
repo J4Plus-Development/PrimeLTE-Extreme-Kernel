@@ -30,7 +30,7 @@
 #define HEALTH_DEBOUNCE_CNT 3
 
 #ifndef EN_TEST_READ
-#define EN_TEST_READ 1
+#define EN_TEST_READ 0
 #endif
 
 #define ENABLE 1
@@ -72,6 +72,7 @@ static void s2mu005_set_input_current_limit_no_lock(struct s2mu005_charger_data 
 static void s2mu005_enable_ivr_irq(struct s2mu005_charger_data *charger);
 #endif
 
+#if EN_TEST_READ
 static void s2mu005_test_read(struct i2c_client *i2c)
 {
 	u8 data;
@@ -86,6 +87,7 @@ static void s2mu005_test_read(struct i2c_client *i2c)
 
 	pr_info("[DEBUG]%s: %s\n", __func__, str);
 }
+#endif
 static BLOCKING_NOTIFIER_HEAD(s2m_acok_notifier_list);
 
 static int s2m_acok_register_notifier(struct notifier_block *nb)

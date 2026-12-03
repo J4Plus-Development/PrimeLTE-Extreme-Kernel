@@ -468,7 +468,8 @@ static void WA_0_issue_at_init1(struct s2mu005_fuelgauge_data *fuelgauge, int ta
 
 	/* restore monout avgvbat factor value */
 	s2mu005_write_and_verify_reg_byte(fuelgauge->i2c, 0x40, v_40);
-	s2mu005_fg_test_read(fuelgauge->i2c);
+	if (fuelgauge->pdata->fg_log_enable)
+		s2mu005_fg_test_read(fuelgauge->i2c);
 
 	mutex_unlock(&fuelgauge->fg_lock);
 }
@@ -1591,7 +1592,8 @@ static void s2mu005_fg_reset_capacity_by_jig_connection(struct s2mu005_fuelgauge
 		s2mu005_write_and_verify_reg_byte(fuelgauge->i2c, 0x25, data);
 		mdelay(1000);
 		s2mu005_restart_gauging(fuelgauge);
-		s2mu005_fg_test_read(fuelgauge->i2c);
+		if (fuelgauge->pdata->fg_log_enable)
+			s2mu005_fg_test_read(fuelgauge->i2c);
 		pr_info("%s: SEC_BAT_INBAT_FGSRC_SWITCHING_ON : 0x25 = %x\n",
 			__func__, data);
 	} else if (meas_mode == SEC_BAT_INBAT_FGSRC_SWITCHING_OFF) {
@@ -1601,7 +1603,8 @@ static void s2mu005_fg_reset_capacity_by_jig_connection(struct s2mu005_fuelgauge
 		s2mu005_write_and_verify_reg_byte(fuelgauge->i2c, 0x25, data);
 		mdelay(1000);
 		s2mu005_restart_gauging(fuelgauge);
-		s2mu005_fg_test_read(fuelgauge->i2c);
+		if (fuelgauge->pdata->fg_log_enable)
+			s2mu005_fg_test_read(fuelgauge->i2c);
 		pr_info("%s: SEC_BAT_INBAT_FGSRC_SWITCHING_OFF : 0x25 = %x\n",
 			__func__, data);
 	}

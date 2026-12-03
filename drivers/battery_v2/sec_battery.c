@@ -4037,6 +4037,25 @@ static void sec_bat_afc_work(struct work_struct *work)
 	wake_unlock(&battery->afc_wake_lock);
 }
 
+static bool sec_bat_is_usb_sdp_or_restricted(int cable_type)
+{
+	switch (cable_type) {
+	case SEC_BATTERY_CABLE_UNKNOWN:
+	case SEC_BATTERY_CABLE_NONE:
+	case SEC_BATTERY_CABLE_PREPARE_TA:
+	case SEC_BATTERY_CABLE_USB:
+	case SEC_BATTERY_CABLE_PDIC:
+	case SEC_BATTERY_CABLE_OTG:
+	case SEC_BATTERY_CABLE_LAN_HUB:
+	case SEC_BATTERY_CABLE_POWER_SHARING:
+	case SEC_BATTERY_CABLE_HMT_CONNECTED:
+	case SEC_BATTERY_CABLE_TIMEOUT:
+		return true;
+	default:
+		return false;
+	}
+}
+
 ssize_t sec_bat_show_attrs(struct device *dev,
 				  struct device_attribute *attr, char *buf)
 {
@@ -4715,13 +4734,21 @@ ssize_t sec_bat_show_attrs(struct device *dev,
 				ret);
 		break;
 	case BATT_TUNE_INPUT_CHARGE_CURRENT:
-		ret = battery->pdata->charging_current[i].input_current_limit;
+		{
+			int tune_cable = is_nocharge_type(battery->cable_type) ?
+				SEC_BATTERY_CABLE_TA : battery->cable_type;
+			ret = battery->pdata->charging_current[tune_cable].input_current_limit;
+		}
 		pr_info("%s input charge current = %d mA",__func__, ret);
 		i += scnprintf(buf + i, PAGE_SIZE - i, "%d\n",
 				ret);
 		break;
 	case BATT_TUNE_FAST_CHARGE_CURRENT:
-		ret = battery->pdata->charging_current[i].fast_charging_current;
+		{
+			int tune_cable = is_nocharge_type(battery->cable_type) ?
+				SEC_BATTERY_CABLE_TA : battery->cable_type;
+			ret = battery->pdata->charging_current[tune_cable].fast_charging_current;
+		}
 		pr_info("%s fast charge current = %d mA",__func__, ret);
 		i += scnprintf(buf + i, PAGE_SIZE - i, "%d\n",
 				ret);
@@ -5850,24 +5877,42 @@ ssize_t sec_bat_store_attrs(struct device *dev,
 		pr_info("%s input charge current = %d mA",__func__, x);
 
 		if (x >= 0 && x <= 4000) {
-			for (i = 0; i < SEC_BATTERY_CABLE_MAX; i++)
-				battery->pdata->charging_current[i].input_current_limit = x;
+			for (i = 0; i < SEC_BATTERY_CABLE_MAX; i++) {
+				if (sec_bat_is_usb_sdp_or_restricted(i)) {
+					int usb_cap = battery->pdata->default_usb_input_current;
+					battery->pdata->charging_current[i].input_current_limit =
+						(x < usb_cap) ? x : usb_cap;
+				} else if (x == 1500 &&
+					   battery->pdata->charging_current[i].input_current_limit > 1500) {
+					continue;
+				} else {
+					battery->pdata->charging_current[i].input_current_limit = x;
+				}
+			}
 
-			value.intval = x;
-			psy_do_property(battery->pdata->charger_name, set,
-						POWER_SUPPLY_PROP_CURRENT_MAX, value);
+			if (!is_nocharge_type(battery->cable_type))
+				sec_bat_set_charging_current(battery);
 		}
 		break;
 	case BATT_TUNE_FAST_CHARGE_CURRENT:
 		sscanf(buf, "%10d\n", &x);
 		pr_info("%s fast charge current = %d mA",__func__, x);
 		if (x >= 0 && x <= 4000) {
-			for (i = 0; i < SEC_BATTERY_CABLE_MAX; i++)
-				battery->pdata->charging_current[i].fast_charging_current = x;
+			for (i = 0; i < SEC_BATTERY_CABLE_MAX; i++) {
+				if (sec_bat_is_usb_sdp_or_restricted(i)) {
+					int usb_cap = battery->pdata->default_usb_charging_current;
+					battery->pdata->charging_current[i].fast_charging_current =
+						(x < usb_cap) ? x : usb_cap;
+				} else if (x == 1500 &&
+					   battery->pdata->charging_current[i].fast_charging_current > 1500) {
+					continue;
+				} else {
+					battery->pdata->charging_current[i].fast_charging_current = x;
+				}
+			}
 
-			value.intval = x;
-				psy_do_property(battery->pdata->charger_name, set,
-					POWER_SUPPLY_PROP_CURRENT_AVG, value);
+			if (!is_nocharge_type(battery->cable_type))
+				sec_bat_set_charging_current(battery);
 		}
 		break;
 	case BATT_TUNE_UI_TERM_CURRENT_1ST:
