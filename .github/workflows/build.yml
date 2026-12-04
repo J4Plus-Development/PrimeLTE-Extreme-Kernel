@@ -30,20 +30,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            bc bison build-essential ccache curl flex git \
-            libssl-dev python3 unzip zip
-
-      - name: Setup arm-linux-androideabi-4.9 toolchain
-        run: |
-          git clone --depth=1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 \
-            "$RUNNER_TEMP/arm-linux-androideabi-4.9"
-          echo "$RUNNER_TEMP/arm-linux-androideabi-4.9/bin" >> "$GITHUB_PATH"
+            bc bison build-essential ccache curl flex \
+            gcc-arm-linux-gnueabi git libssl-dev python3 unzip zip
 
       - name: Configure and build kernel
         run: |
           export ARCH=arm
           export SUBARCH=arm
-          export CROSS_COMPILE=arm-linux-androideabi-
+          export CROSS_COMPILE=arm-linux-gnueabi-
           ./build.sh
 
       - name: Verify AnyKernel3 output
