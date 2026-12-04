@@ -1,0 +1,17 @@
+name: Feature / Tuning Request
+description: Suggest a kernel config, scheduler, or driver improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the proposed change and expected benefit on MSM8917 / j4primelte.
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Power / Thermal / Stability Considerations
+      description: Any potential battery, thermal, or SELinux implications?
