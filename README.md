@@ -40,9 +40,9 @@
 
 ## Overview
 
-**J4Plus Holistic Kernel** is an engineering-focused Linux `3.18.120` kernel tree for the Samsung Galaxy J4+ (`SM-J415F` / `j4primelte`) running **LineageOS 19.1 (Android 12.1)**. Built cleanly on top of `J415-dev/android_kernel_samsung_msm8917`, it resolves specific bottlenecks observed in stock LineageOS 19.1 builds—artificially limited `3.1W` wall charging, competing `ZSWAP`/`VNSWAP` swap interception ahead of `ZRAM`, suboptimal default CPU/I/O/TCP policies, and excess debug overhead—while preserving `ramdisk.cpio`, SELinux enforcing state, and Magisk `30.7`.
+**J4Plus Holistic Kernel** (`v1.1.1`) is an engineering-focused Linux `3.18.120` kernel tree for the Samsung Galaxy J4+ (`SM-J415F` / `j4primelte`) running **LineageOS 19.1 (Android 12.1)**. Built cleanly on top of `J415-dev/android_kernel_samsung_msm8917`, it resolves real hardware bottlenecks observed on LineageOS 19.1—restricted wall-adapter charging, competing `ZSWAP`/`VNSWAP` swap interception ahead of `ZRAM`, mid-scroll CPU frequency ping-pong, conservative GPU burst thresholds, eMMC queue overhead, and `AnyKernel3` double-compression—while keeping `ramdisk.cpio`, SELinux enforcing mode, and Magisk `30.7` intact.
 
-> **Package Model:** Distributed as a kernel-only **AnyKernel3** archive (`Image.gz-dtb`) bundled with Magisk `v30.7` static `magiskboot`. Existing Magisk ramdisk patches remain byte-for-byte intact during installation.
+> **Lossless Packaging Model:** Distributed with a custom lossless Android v0 repacker inside `anykernel3/anykernel.sh`. Rather than letting `magiskboot repack` re-compress an ARM32 `zImage-dtb`, it unpacks the existing Magisk `v30.7` `ramdisk.cpio` untouched (`magiskboot unpack -n -h`), swaps in the exact compiled `zImage-dtb`, updates header sizes and Android v0 SHA-1 digest, and flashes directly with zero re-compression.
 
 ---
 
@@ -51,12 +51,11 @@
 | Component | Specification |
 | :--- | :--- |
 | **Device** | Samsung Galaxy J4+ (`j4primelte`, `SM-J415F`, `SM-J415FN`, `SM-J415G`, `SM-J415GN`, `SM-J415N`) |
-| **SoC / Architecture** | Qualcomm Snapdragon 425 (`MSM8917`, ARMv7-A 32-bit, `VMSPLIT_3G`) |
+| **SoC / Architecture** | Qualcomm Snapdragon 425 (`MSM8917`, ARMv7-A 32-bit, `VMSPLIT_3G`, `-mtune=cortex-a53`) |
 | **PMIC / Fuelgauge** | Samsung `S2MU005` Charger and Fuelgauge (`drivers/battery_v2/`) |
-| **Board Device Trees** | `msm8917-sec-j4primelte-sea-open-r00..r06` (verified against `Rev06`) |
+| **Board Device Trees** | `msm8917-sec-j4primelte-sea-open-r00..r06` (hardware-verified on `Rev06`) |
 | **Target OS / Root** | LineageOS 19.1 (Android 12.1), Magisk `30.7` (Legacy SAR) |
-| **Kernel Release String** | `3.18.120-LineageOS` (`0` external `.ko` modules) |
-| **Toolchain Baseline** | `arm-linux-androideabi-4.9` (`-Os`, Python 3 `gcc-wrapper.py` host compatibility) |
+| **Kernel Release String** | `3.18.120-LineageOS` (monolithic build, `0` external `.ko` modules) |
 
 ---
 
@@ -67,15 +66,16 @@
 The upstream `j4primelte` DTS files omitted an explicit `cable_number` entry for `SEC_BATTERY_CABLE_TA` (`0x3`), falling back to `1000 mA` / `1200 mA` defaults (`~3.1W–5W` observed charging).
 
 - **TA Wall Adapter Limits (`0x3`):** Added `current_group_12` (`1550 mA` input limit, `1700 mA` fast charging current) and raised `default_input_current` / `default_charging_current` across `msm8917-sec-j4primelte-sea-open-r00..r06.dts`.
-- **Screen-On SIOP Ceiling:** Raised conservatively from `1000 / 1000 mA` to `1100 mA` input / `1200 mA` charge to improve active charging while keeping thermal output controlled.
+- **Screen-On SIOP Ceiling:** Raised safely to `1200 mA` input / `1300 mA` charge (`0x4b0` / `0x514`) to keep active-screen charging responsive without raising thermal cutoffs.
 - **USB SDP & Bounds Safety:** Mapped cable `0x0` into `current_group_1` (`500 / 500 mA`), guarded `sec_bat_store_attrs()` so restricted/USB SDP cables stay capped at `default_usb_*`, prevented generic `1500` init writes from downgrading the `1550 / 1700 mA` TA profile, fixed Samsung's off-by-one `for (i = 0; i <= len; i++)` DT loop in `sec_bat_parse_dt()`, and added `SEC_BATTERY_CABLE_MAX` bounds checks in `sec_bat_show_attrs()`.
 - **Hardware Safety Preserved:** `chg_float_voltage` (`4350 mV`), MIVR, AICL, OVP/OCP, thermal cutoffs, and swelling protections remain stock.
 
-### 2. CPU Responsiveness and Touch Boost
+### 2. CPU, GPU, and UI Responsiveness
 
-- Switched default CPU governor from `performance` to **`interactive`** (`CONFIG_CPU_FREQ_DEFAULT_GOV_INTERACTIVE=y`).
-- Tuned `cpufreq_interactive.c` defaults (`DEFAULT_TARGET_LOAD=80`, `DEFAULT_GO_HISPEED_LOAD=85`, `DEFAULT_MIN_SAMPLE_TIME=40ms`, `io_is_busy=1`, `align_windows=1`, `fast_ramp_down=1`) for balanced scaling on Cortex-A53 cores.
-- Trimmed excessive `input_booster` hold durations (`head_times` / `tail_times`) in `j4primelte` DTS tables to avoid holding peak frequencies after short touch interactions.
+- **Boot-Safe Initcall Ordering & Static Locking:** Keeps `CONFIG_CPU_FREQ_DEFAULT_GOV_PERFORMANCE=y` during early `subsys_initcall` (`msm_cpufreq_register`) so `interactive` (`fs_initcall`) is never entered uninitialized (`CONFIG_SCHED_DEBUG=y` preserved for Android Power HAL / `init.qcom.post_boot.sh`). Static `DEFINE_SPINLOCK`/`DEFINE_MUTEX` initializers in `cpufreq_interactive.c` harden early governor transitions.
+- **`interactive` & `input_booster` Tuning:** Tuned `cpufreq_interactive.c` defaults (`DEFAULT_TARGET_LOAD=70`, `DEFAULT_GO_HISPEED_LOAD=75`, `DEFAULT_MIN_SAMPLE_TIME=60ms`, `io_is_busy=1`, `align_windows=1`, `fast_ramp_down=0` to prevent mid-scroll frequency drop-offs) alongside balanced `input_booster` DTS tables (`KEY` `1248 MHz`, `TOUCH` `1401/1401/1248 MHz`, `MULTITOUCH` `1401/1248 MHz`) across `r00..r06`.
+- **Adreno 308 GPU Bursting:** Reduced `CEILING` from `50000` (`50ms`) to `33000` (`33ms`) in `governor_msm_adreno_tz.c` so frame-time spikes trigger faster GPU ramp-up while idle remains `270 MHz`.
+- **Pipeline Tuning & Safe Load Map:** Enabled `-mtune=cortex-a53` (`arch/arm/Makefile`), retained `-Os` globally so decompressed `Image` + DTB clears `ramdisk_addr` (`0x82000000`) by over `1.3 MiB`, and applied targeted `-O2` to hot subsystems (`kernel/sched`, `drivers/cpufreq`, `drivers/block/zram`, `block`). Fixed negative bounds checking (`configNr < 0`) in `drivers/usb/gadget/function/rndis.c`.
 
 ### 3. Memory Management and Direct ZRAM
 
@@ -86,29 +86,28 @@ Upstream LineageOS 19.1 enabled `CONFIG_ZRAM=y` without disabling Samsung's lega
 
 ### 4. Storage I/O and Networking
 
-- **eMMC Block Scheduler:** Set `deadline` as the default scheduler (`CONFIG_DEFAULT_DEADLINE=y`, `read_expire=HZ/5`, `write_expire=2*HZ`, `writes_starved=4`) while keeping `cfq` and `CONFIG_CFQ_GROUP_IOSCHED=y` built-in for ROM cgroup/blkio rules.
+- **eMMC Block Scheduler:** Set `deadline` as the default scheduler (`CONFIG_DEFAULT_DEADLINE=y`, `read_expire=HZ/10`, `write_expire=15*HZ/10`, `writes_starved=4`, `front_merges=0`) while keeping `cfq` and `CONFIG_CFQ_GROUP_IOSCHED=y` built-in for ROM cgroup/blkio rules.
 - **TCP Congestion Control:** Switched default from `bic` to **`cubic`** (`CONFIG_DEFAULT_CUBIC=y`) with `westwood` and `htcp` built directly into the kernel (`=y`).
 
-### 5. Power Efficiency and Debug Hygiene
+### 5. Cache Locality and Log Hygiene
 
-- Enabled **`CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y`** to batch deferrable workqueues onto active cores during idle periods.
-- Silenced periodic bit-banged S2MU005 fuelgauge/charger register dump logs (`fuelgauge,fg_log_enable = <0x0>`, `EN_TEST_READ 0`).
-- Disabled unused debug overhead (`DEBUG_INFO`, `SCHED_DEBUG`, `SYSRQ_SCHED_DEBUG`, `DEBUG_PREEMPT`, `CPU_FREQ_SWITCH_PROFILER`, `MSM_SMD_DEBUG`, `MSM_SMP2P_TEST`, `SEC_DEBUG_POWER_LOG`, `SEC_DEBUG_TSP_LOG`, `FB_MSM_MDSS_XLOG_DEBUG`, `USB_DEBUG_DETAILED_LOG`, `MMC_PERF_PROFILING`, `SDFAT_STATISTICS`) while keeping `SEC_DEBUG_SUMMARY`, SELinux, Binder, Ashmem, Netfilter UID firewall, and Magisk hooks intact.
+- Disabled `CONFIG_WQ_POWER_EFFICIENT_DEFAULT` on symmetric 4x Cortex-A53 cores to preserve per-CPU L1 cache locality for short UI/binder workqueues.
+- Silenced chatty per-touch `set_freq_limit` debug logging in `kernel/power/main.c` and periodic S2MU005 fuelgauge/charger register dumps (`fuelgauge,fg_log_enable = <0x0>`, `EN_TEST_READ 0`).
+- Disabled unused debug overhead (`DEBUG_INFO`, `SYSRQ_SCHED_DEBUG`, `DEBUG_PREEMPT`, `CPU_FREQ_SWITCH_PROFILER`, `MSM_SMD_DEBUG`, `MSM_SMP2P_TEST`, `SEC_DEBUG_POWER_LOG`, `SEC_DEBUG_TSP_LOG`, `FB_MSM_MDSS_XLOG_DEBUG`, `USB_DEBUG_DETAILED_LOG`, `MMC_PERF_PROFILING`, `SDFAT_STATISTICS`) while keeping `SEC_DEBUG_SUMMARY`, `SCHED_DEBUG`, `IKCONFIG_PROC`, SELinux, Binder, Ashmem, Netfilter UID firewall, and Magisk hooks intact.
 
 ---
 
 ## Verification Summary
 
-All verification runs below were performed off-device on the host prior to release:
+All kernel builds, RAM load maps, boot image invariants, and live runtime metrics have been verified directly on both host and real `SM-J415F` (`j4primelte` Rev06) hardware:
 
-1. **ARM32 AnyKernel3 Installer Verification (`update-binary` Chroot + Loop Block Device):**
-   - Executed `META-INF/com/google/android/update-binary` under `qemu-arm` inside an isolated ARM32 BusyBox chroot against a `33,554,432`-byte `/dev/loop0` copy of the device's Magisk `30.7` boot partition (with `/system/build.prop` intentionally absent to verify SAR mount safety).
-   - **Observed Result:** Exit code `0`, `ramdisk.cpio` SHA-256 preserved byte-for-byte (`4ff21cf23d82f185ffcc2ce5f321ca2908a1415619a939e4d21ab6e97c5fdd4a`), `want_initramfs` patch verified (`skip_initramfs=0`), `zImage` (`10,310,448` bytes) + DTB (`1,424,486` bytes) cleanly packed within partition headroom.
-2. **QEMU ARM32 Early Boot of Repacked `j4primelte Rev06` Image:**
-   - Booted the unpacked `zImage` + `msm8917-sec-j4primelte-sea-open-r06.dtb` in `qemu-system-arm -M virt,highmem=off` and captured guest `__log_buf` (`0x41858834`) via QMP: confirmed `zImage` decompression, MMU bring-up, `Linux version 3.18.120-LineageOS`, and `Machine model: Samsung J4PRIMELTE SEA OPEN PROJECT Rev06` initialization. *(Full SoC peripheral drivers require MSM8917 hardware.)*
-3. **Live Linux `3.18.120-LineageOS` Userspace ZRAM and Subsystem Stress Test (QEMU ARMv7 VM):**
-   - Compiled this modified `3.18.120` tree for `ARCH_VIRT` and booted BusyBox `/init` with a static ARM32 `zram_stress` binary in `128 MB` RAM backed by `256 MiB` `/dev/zram0`.
-   - **Observed Output:** `io scheduler deadline registered (default)`, `ZRAM_COMP=lzo [lz4]`, `ZRAM_STREAMS=4`, `WQ_PE=Y`, `TCP_DEFAULT=cubic` (with `westwood`/`htcp`), `SWAPPINESS_160_TEST=160`, `STATLMKD: 32803 24629 4053`, `ZRAM_MEM_VERIFY=PASS_32768_PAGES_ZERO_ERRORS`, and `VIRTUAL_STRESS_RESULT=100%_PASSED`.
+1. **RAM Load Map & VINTF Matrix Audit:**
+   - Verified `phys_end = 0x81d4f9e0`, appended DTB (`1,424,486` bytes), total image end `0x81eab646`, leaving **`1,395,130` bytes** of clear headroom below `ramdisk_addr = 0x82000000`.
+   - Verified all Android 12 base VINTF kernel configs (`CONFIG_IKCONFIG_PROC=y`, `CONFIG_ANDROID_BINDER_IPC=y`, `CONFIG_BPF=y`, `CONFIG_CGROUPS=y`, `CONFIG_SECURITY_SELINUX=y`, `CONFIG_ZRAM=y`).
+2. **Flashed `/dev/block/by-name/boot` 7-Invariant Byte Check (`ALL_7_INVARIANTS=100%_VERIFIED`):**
+   - Verified `ANDROID!` header, `page_size=2048`, `kernel_addr=0x80008000`, `ramdisk_addr=0x82000000`, byte-for-byte `zImage-dtb` match (`11,731,206` bytes), single-layer gzip decompression to `25,485,420`-byte `#7 SMP PREEMPT` `Image`, intact DTB (`0xd00dfeed`), untouched Magisk `30.7` `ramdisk.cpio` (`8607b0e470faf198879ca216d798655e3afadc273f4077e9df44b8e733b0c3ce`), and valid recalculated Android v0 SHA-1 digest.
+3. **Live Device Boot & Runtime Verification (`SM-J415F` Rev06, `sys.boot_completed=1`):**
+   - Observed `Linux localhost 3.18.120-LineageOS #7 SMP PREEMPT armv7l`, `interactive` (`hispeed_freq=1401000`, `fast_ramp_down=0`), `wq_power_efficient=N`, `zram0` (`lzo [lz4]`, `4` streams), `deadline` (`read_ahead_kb=128`, `front_merges=0`), `cubic`, `SET_FREQ_SPAM_COUNT=0`, and zero `Kernel panic` / `Unable to handle` / `BUG:` errors in `dmesg`.
 
 ---
 
@@ -123,22 +122,24 @@ export CROSS_COMPILE=/path/to/arm-linux-androideabi-4.9/bin/arm-linux-androideab
 ./build.sh
 ```
 
-`build.sh` builds `j4primelte_defconfig` into `out/`, appends all `j4primelte` DTBs onto `Image.gz` (`Image.gz-dtb`), and packages `AnyKernel3-J4Plus-LOS19.1-Upgrade.zip`.
+`build.sh` builds `j4primelte_defconfig` into `out/`, validates RAM headroom below `0x82000000`, copies `zImage-dtb` into `anykernel3/`, and packages `J4Plus-Holistic-Kernel-v1.1.1-NEXTLEVEL-LOS19.1.zip`.
 
 ---
 
 ## Installation
 
-1. Download `AnyKernel3-J4Plus-LOS19.1-Upgrade.zip` from the [Releases](https://github.com/smartworldarafath/J4Plus-Kernel-LOS19.1/releases) page.
+1. Download `J4Plus-Holistic-Kernel-v1.1.1-NEXTLEVEL-LOS19.1.zip` from the [Releases](https://github.com/smartworldarafath/J4Plus-Kernel-LOS19.1/releases) page.
 2. Verify file integrity before flashing:
    ```text
-   SHA-256: b236f4f8cec1996343df77f61af508e0a5bdd8a8c32487922ad7f6cb2f44b762
-   Size:    13,653,732 bytes
+   SHA-256: 3f6bba3113644e309f43d77db0ee9cd55a64fbe20e01e42a0f0fc817e54df7ae
+   Size:    13,723,286 bytes
    ```
 3. Boot into **TWRP Recovery** on your `SM-J415F`.
 4. Back up your existing `Boot` partition (`Backup` -> `Boot`) if you have not already created one.
-5. Select **Install** -> `AnyKernel3-J4Plus-LOS19.1-Upgrade.zip` -> **Swipe to confirm Flash**.
+5. Select **Install** -> `J4Plus-Holistic-Kernel-v1.1.1-NEXTLEVEL-LOS19.1.zip` -> **Swipe to confirm Flash**.
 6. Select **Reboot System** (no cache/Dalvik wipe needed; Magisk `30.7` remains intact without re-flashing).
+
+> **Optional Magisk Module (`J4Plus-Fix-Manufacturer-Warning-v1.0.zip`):** Also attached in `v1.1.1` Releases (`3,581` bytes, SHA-256 `06da7d13d130da62e70c23d7369a491280c1bf0ace312d88f6c0e8423bd0654f`) to synchronize partition build fingerprints and bootloader/baseband expectation props at `post-fs-data` on LineageOS 19.1 if your ROM shows the "internal problem with your device" boot dialog. Flash via **Magisk App -> Modules -> Install from storage**.
 
 ---
 
@@ -146,7 +147,7 @@ export CROSS_COMPILE=/path/to/arm-linux-androideabi-4.9/bin/arm-linux-androideab
 
 1. Reboot into **TWRP Recovery**.
 2. Tap **Install** -> **Install Image**.
-3. Select your backed-up boot image (e.g., `/sdcard/Download/boot_30.7_backup.img`).
+3. Select your backed-up boot image (e.g., `/sdcard/Custom Rom/boot_current_backup_30.7.img` or `/sdcard/Download/boot_30.7_backup.img`).
 4. Select the **Boot** partition -> **Swipe to confirm Flash** -> Reboot.
 
 ---
