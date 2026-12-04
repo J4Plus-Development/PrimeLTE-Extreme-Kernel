@@ -1,3 +1,4 @@
+ccflags-y += -O2
 #
 # Makefile for the kernel block layer
 #
