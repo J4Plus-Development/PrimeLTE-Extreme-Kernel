@@ -670,7 +670,6 @@ int set_freq_limit(unsigned long id, unsigned int freq)
 
 	mutex_lock(&cpufreq_limit_mutex);
 
-	pr_debug("%s: id=%d freq=%d\n", __func__, (int)id, freq);
 
 	/* min lock */
 	if (id & DVFS_TOUCH_ID) {

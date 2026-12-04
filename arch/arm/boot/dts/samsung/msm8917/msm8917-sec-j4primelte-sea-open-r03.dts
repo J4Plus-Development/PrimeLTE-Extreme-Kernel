@@ -11454,11 +11454,11 @@
 			input_booster,label = "KEY";
 			input_booster,type = <0x0>;
 			input_booster,levels = <0x1>;
-			input_booster,cpu_freqs = <0x10b300>;
+			input_booster,cpu_freqs = <0x130b00>;
 			input_booster,hmp_boost = <0x1>;
 			input_booster,bimc_freqs = <0x0>;
 			input_booster,head_times = <0xc8>;
-			input_booster,tail_times = <0x96>;
+			input_booster,tail_times = <0xc8>;
 		};
 
 		booster_key@2 {
@@ -11476,22 +11476,22 @@
 			input_booster,label = "TOUCH";
 			input_booster,type = <0x2>;
 			input_booster,levels = <0x1 0x2 0x3>;
-			input_booster,cpu_freqs = <0x130b00 0x130b00 0x10b300>;
+			input_booster,cpu_freqs = <0x1560a8 0x1560a8 0x130b00>;
 			input_booster,hmp_boost = <0x1 0x1 0x0>;
 			input_booster,bimc_freqs = <0x0 0x0 0x0>;
-			input_booster,head_times = <0x96 0x96 0x0>;
-			input_booster,tail_times = <0x0 0x0 0x96>;
+			input_booster,head_times = <0xc8 0xc8 0x0>;
+			input_booster,tail_times = <0x0 0x0 0x12c>;
 		};
 
 		booster_key@4 {
 			input_booster,label = "MULTITOUCH";
 			input_booster,type = <0x3>;
 			input_booster,levels = <0x1 0x2>;
-			input_booster,cpu_freqs = <0x1560a8 0x10b300>;
+			input_booster,cpu_freqs = <0x1560a8 0x130b00>;
 			input_booster,hmp_boost = <0x1 0x1>;
 			input_booster,bimc_freqs = <0x0 0x0>;
-			input_booster,head_times = <0xc8 0x0>;
-			input_booster,tail_times = <0x0 0x12c>;
+			input_booster,head_times = <0x12c 0x0>;
+			input_booster,tail_times = <0x0 0x1f4>;
 		};
 
 		booster_key@6 {
@@ -11616,8 +11616,8 @@
 		battery,swelling_drop_float_voltage = <0x1036>;
 		battery,swelling_high_rechg_voltage = <0xfa0>;
 		battery,swelling_low_rechg_voltage = <0xfa0>;
-		battery,siop_input_limit_current = <0x44c>;
-		battery,siop_charging_limit_current = <0x4b0>;
+		battery,siop_input_limit_current = <0x4b0>;
+		battery,siop_charging_limit_current = <0x514>;
 		battery,chg_float_voltage = <0x10fe>;
 		battery,mivr_voltage = <0x1>;
 		battery,cisd_max_voltage_thr = <0x1388>;
