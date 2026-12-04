@@ -1,0 +1,53 @@
+name: Kernel Build Check
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'art/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  pull_request:
+    branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'art/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build j4primelte (Image.gz-dtb)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache curl flex git \
+            libssl-dev python3 unzip zip
+
+      - name: Setup arm-linux-androideabi-4.9 toolchain
+        run: |
+          git clone --depth=1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 \
+            "$RUNNER_TEMP/arm-linux-androideabi-4.9"
+          echo "$RUNNER_TEMP/arm-linux-androideabi-4.9/bin" >> "$GITHUB_PATH"
+
+      - name: Configure and build kernel
+        run: |
+          export ARCH=arm
+          export SUBARCH=arm
+          export CROSS_COMPILE=arm-linux-androideabi-
+          mkdir -p out
+          make O=out j4primelte_sea_open_defconfig
+          make -j"$(nproc)" O=out Image.gz-dtb
+
+      - name: Verify Image.gz-dtb
+        run: |
+          ls -lh out/arch/arm/boot/Image.gz-dtb
