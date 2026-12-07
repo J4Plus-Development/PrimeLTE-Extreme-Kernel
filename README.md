@@ -38,7 +38,7 @@
 
 ## Overview
 
-**PrimeLTE Extreme Kernel** (`3.18.140-PrimeLTE-Extreme`) is a Linux 3.18.140 custom kernel for the Samsung Galaxy J4+ (`SM-J415F` / `j4primelte`) running LineageOS 19.1 (Android 12.1). It builds on `J415-dev/android_kernel_samsung_msm8917` with upstream 3.18.121 to 3.18.140 patches, fixes real hardware limits on this device, and ships as a root-agnostic AnyKernel3 flashable zip (`PrimeLTE-Extreme-Kernel-LOS19.1.zip`) with no bundled Magisk.
+**PrimeLTE Extreme Kernel** (`3.18.140-PrimeLTE-Extreme`) is a Linux 3.18.140 kernel built for the Samsung Galaxy J4+ (`SM-J415F` / `j4primelte`) on LineageOS 19.1 (Android 12.1). Stock and minimal MSM8917 builds leave several hardware limits active: `598 MHz` GPU caps, no undervolted `652.8 MHz` idle floor, `1000 / 1200 mA` wall-charging fallback, `ZSWAP` / `VNSWAP` blocking `ZRAM`, slow 8-sample `STK3328` sensor averaging, and `bic` TCP congestion. PrimeLTE Extreme fixes each of those in kernel space and ships as a root-agnostic AnyKernel3 zip (`PrimeLTE-Extreme-Kernel-LOS19.1.zip`) with no bundled Magisk.
 
 ## Why PrimeLTE Extreme is better than stock
 
@@ -121,6 +121,14 @@ The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, an
 
 - Stripped Samsung KNOX/FIVE/DEFEX/ICD kernel drivers and heavyweight debug options (`DEBUG_INFO`, `DEBUG_PREEMPT`, `SEC_DEBUG_TSP_LOG`, `FB_MSM_MDSS_XLOG_DEBUG`) while keeping SELinux Enforcing, `STRICT_DEVMEM=y`, Binder, Ashmem, Netfilter UID filtering, and `IKCONFIG_PROC=y` active.
 - Monolithic build with zero external `.ko` modules.
+
+### User-tunable controls
+
+- `adreno_idler` is built in and exposed in sysfs (`adreno_idler_active=N` by default for smooth transitions; switch to `Y` for tighter idle battery saving).
+- Extended `vm.swappiness` range (`0` to `200`, default `50`) lets you tune 4-stream `lz4` ZRAM paging for 2 GB RAM multitasking.
+- Built-in TCP congestion options include `bbr` (default with `fq` pacing), `cubic`, `westwood`, and `htcp`.
+- Block I/O schedulers include `deadline` (default, `read_expire=100ms`) and `cfq` for eMMC queue tuning.
+- Live kernel config stays readable at `/proc/config.gz` (`CONFIG_IKCONFIG_PROC=y`).
 
 ## Target platform and compatibility
 
