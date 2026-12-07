@@ -45,6 +45,8 @@ static void zcomp_lz4_destroy(void *private)
 static int zcomp_lz4_compress(const unsigned char *src, unsigned char *dst,
 		size_t *dst_len, void *private)
 {
+	/* zstrm->buffer is 2 pages; init maxOutputSize for 3.18.140 lz4_compress */
+	*dst_len = 2 * PAGE_SIZE;
 	/* return  : Success if return 0 */
 	return lz4_compress(src, PAGE_SIZE, dst, dst_len, private);
 }
