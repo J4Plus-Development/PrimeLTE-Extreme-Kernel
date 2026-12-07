@@ -1533,6 +1533,7 @@ struct tcp_sacktag_state {
 	int	reord;
 	int	fack_count;
 	long	rtt_us; /* RTT measured by SACKing never-retransmitted data */
+	struct rate_sample *rate;
 	int	flag;
 };
 
@@ -2138,7 +2139,7 @@ tcp_sacktag_write_queue(struct sock *sk, const struct sk_buff *ack_skb,
 	}
 
 	skb = tcp_write_queue_head(sk);
-	state.fack_count = 0;
+	state->fack_count = 0;
 	i = 0;
 
 	if (!tp->sacked_out) {
@@ -2337,6 +2338,7 @@ void tcp_enter_loss(struct sock *sk)
 	struct sk_buff *skb;
 	bool new_recovery = false;
 	bool is_reneg;			/* is receiver reneging on SACKs? */
+	bool mark_lost;
 
 	/* Reduce ssthresh if it has not yet been made inside this window. */
 	if (icsk->icsk_ca_state <= TCP_CA_Disorder ||
@@ -3867,7 +3869,6 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
 	int acked = 0; /* Number of packets newly acked */
 	struct skb_mstamp now;
 
-	sack_state.first_sackt.v64 = 0;
 	sack_state.rate = &rs;
 	sack_state.rtt_us = -1L;
 
