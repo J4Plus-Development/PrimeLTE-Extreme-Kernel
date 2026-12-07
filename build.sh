@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLCHAIN_PREFIX="${CROSS_COMPILE:-arm-linux-androideabi-}"
 OUT_DIR="${OUT_DIR:-$ROOT_DIR/out}"
 PKG_DIR="$ROOT_DIR/anykernel3"
-ZIP_NAME="${ZIP_NAME:-J4Plus-Holistic-Kernel-v2.0-ULTIMATE-LOS19.1.zip}"
+ZIP_NAME="${ZIP_NAME:-PrimeLTE-Kernel-v2.0-LOS19.1.zip}"
 
 make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$TOOLCHAIN_PREFIX" \
   HOSTCFLAGS="-fcommon -std=gnu11" LOCALVERSION= j4primelte_defconfig

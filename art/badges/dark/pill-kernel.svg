@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="167" height="50" viewBox="0 0 167 50" role="img" aria-label="Linux 3.18.120">
+<svg xmlns="http://www.w3.org/2000/svg" width="167" height="50" viewBox="0 0 167 50" role="img" aria-label="Linux 3.18.140">
   <defs>
     <style>
       @keyframes lg-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -60,5 +60,5 @@
     </g>
   </g>
 
-  <text x="49" y="29.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" letter-spacing="-0.15" fill="#f8fafc">Linux 3.18.120</text>
+  <text x="49" y="29.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" letter-spacing="-0.15" fill="#f8fafc">Linux 3.18.140</text>
 </svg>

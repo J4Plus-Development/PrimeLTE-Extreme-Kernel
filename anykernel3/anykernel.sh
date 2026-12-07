@@ -4,7 +4,7 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=J4Plus Ultimate v2 Kernel (3.18.140 / LOS 19.1)
+kernel.string=PrimeLTE Kernel v2.0 by FhDBro & smartworldarafath
 do.devicecheck=1
 do.modules=0
 do.systemless=0
