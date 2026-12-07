@@ -9,7 +9,7 @@
 <br><br>
 
 <p align="center">
-  <a href="https://github.com/Samsung-Karnel-J4/J4Plus-Kernel-LOS19.1/releases">Releases</a> &bull;
+  <a href="https://github.com/Samsung-Karnel-J4/PrimeLTE-Kernel/releases">Releases</a> &bull;
   <a href="#why-primelte-is-better-than-stock">Why PrimeLTE</a> &bull;
   <a href="#features">Features</a> &bull;
   <a href="#target-platform-and-compatibility">Compatibility</a> &bull;
@@ -112,7 +112,7 @@ The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, an
 
 PrimeLTE Kernel does not include or modify Magisk. `anykernel3/anykernel.sh` dumps the device's current `boot` partition, unpacks only the header and `ramdisk.cpio` untouched (`magiskboot unpack -n -h`), inserts the compiled `zImage-dtb`, recalculates Android v0 header sizes and SHA-1 digest, and flashes cleanly back without recompressing the ARM32 kernel.
 
-1. Download `PrimeLTE-Kernel-v2.0-LOS19.1.zip` from [Releases](https://github.com/Samsung-Karnel-J4/J4Plus-Kernel-LOS19.1/releases) or GitHub Actions artifacts (`primelte-kernel-v2`).
+1. Download `PrimeLTE-Kernel-v2.0-LOS19.1.zip` from [Releases](https://github.com/Samsung-Karnel-J4/PrimeLTE-Kernel/releases) or GitHub Actions artifacts (`primelte-kernel-v2`).
 2. Reboot to TWRP Recovery on your Galaxy J4+.
 3. Back up your current `Boot` partition (`Backup` -> `Boot`) if you do not already have one.
 4. Select `Install`, choose `PrimeLTE-Kernel-v2.0-LOS19.1.zip`, and swipe to flash.
@@ -123,8 +123,8 @@ PrimeLTE Kernel does not include or modify Magisk. `anykernel3/anykernel.sh` dum
 Compilation requires a case-sensitive Linux filesystem (`ext4`) and an ARM32 EABI GCC toolchain (built in CI with `arm-linux-gnueabi-` on Ubuntu 22.04):
 
 ```bash
-git clone https://github.com/Samsung-Karnel-J4/J4Plus-Kernel-LOS19.1.git -b v2-dev
-cd J4Plus-Kernel-LOS19.1
+git clone https://github.com/Samsung-Karnel-J4/PrimeLTE-Kernel.git -b v2-dev
+cd PrimeLTE-Kernel
 export CROSS_COMPILE=arm-linux-gnueabi-
 ./build.sh
 ```
