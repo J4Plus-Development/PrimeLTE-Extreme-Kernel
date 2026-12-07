@@ -4181,8 +4181,8 @@
 			interrupt-names = "kgsl_3d0_irq";
 			qcom,id = <0x0>;
 			qcom,chipid = <0x3000620>;
-			qcom,initial-pwrlevel = <0x2>;
-			qcom,idle-timeout = <0x50>;
+			qcom,initial-pwrlevel = <0x3>;
+			qcom,idle-timeout = <0x28>;
 			qcom,deep-nap-timeout = <0x64>;
 			qcom,strtstp-sleepwake;
 			qcom,gpu-bimc-interface-clk-freq = <0x17d78400>;
@@ -4270,7 +4270,7 @@
 					#address-cells = <0x1>;
 					#size-cells = <0x0>;
 					qcom,speed-bin = <0x0>;
-					qcom,initial-pwrlevel = <0x2>;
+					qcom,initial-pwrlevel = <0x3>;
 
 					qcom,gpu-pwrlevel@0 {
 						reg = <0x0>;
@@ -4325,7 +4325,7 @@
 					#address-cells = <0x1>;
 					#size-cells = <0x0>;
 					qcom,speed-bin = <0x1>;
-					qcom,initial-pwrlevel = <0x2>;
+					qcom,initial-pwrlevel = <0x3>;
 
 					qcom,gpu-pwrlevel@0 {
 						reg = <0x0>;

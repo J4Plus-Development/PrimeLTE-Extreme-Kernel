@@ -197,7 +197,7 @@
 #define STK3220_PID     0x1B
 
 #ifdef STK_ALS_FIR
-#define STK_FIR_LEN 8
+#define STK_FIR_LEN 1
 #define MAX_FIR_LEN 32
 
 struct data_filter
@@ -969,6 +969,7 @@ static void stk3328_check_first_far_event(struct stk3328_data *ps_data)
 
 	if (adc < ps_data->ps_thd_h) {
 		pr_info("[SENSOR] %s, first far event reported\n", __func__);
+		ps_data->ps_distance_last = 1;
 		input_report_abs(ps_data->ps_input_dev, ABS_DISTANCE, 1);
 		input_sync(ps_data->ps_input_dev);
 	}
@@ -1186,6 +1187,9 @@ static int32_t stk3328_enable_als(struct stk3328_data *ps_data, uint8_t enable)
 	else
 	{
 		ps_data->als_enabled = false;
+#ifdef STK_ALS_FIR
+		memset(&ps_data->fir, 0, sizeof(ps_data->fir));
+#endif
 #ifdef STK_POLL_ALS
 		hrtimer_cancel(&ps_data->als_timer);
 		cancel_work_sync(&ps_data->stk_als_work);
@@ -1204,13 +1208,15 @@ static int stk3328_als_gain_check(struct stk3328_data *ps_data)
 	int ret;
 	uint8_t reg1, reg2;
 
-	/* Change the gain as per the lux formula */
-	if (ps_data->als_data > 60000 || ps_data->c_data > 60000) {
+	/* Change the gain as per the lux formula only when needed */
+	if ((ps_data->als_data > 60000 || ps_data->c_data > 60000) &&
+	    ps_data->gain != 4) {
 		reg1 = 0x12;
 		reg2 = 0x10;
 		ps_data->change_gain = true;
 		ps_data->gain = 4;
-	} else if (ps_data->als_data < 100 || ps_data->c_data < 100) {
+	} else if ((ps_data->als_data < 100 && ps_data->c_data < 100) &&
+		   ps_data->gain != 64) {
 		reg1 = 0x32;
 		reg2 = 0x30;
 		ps_data->change_gain = true;
