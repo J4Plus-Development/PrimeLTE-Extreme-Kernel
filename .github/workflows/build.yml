@@ -42,15 +42,15 @@ jobs:
 
       - name: Verify AnyKernel3 output
         run: |
-          ls -lh out/arch/arm/boot/zImage out/arch/arm/boot/zImage-dtb out/arch/arm/boot/dts/msm8917-sec-j4primelte-sea-open-r06.dtb out/.config PrimeLTE-Kernel-v2.0-LOS19.1.zip
+          ls -lh out/arch/arm/boot/zImage out/arch/arm/boot/zImage-dtb out/arch/arm/boot/dts/msm8917-sec-j4primelte-sea-open-r06.dtb out/.config PrimeLTE-Kernel-LOS19.1.zip
           grep -E "^(CONFIG_SECURITY_SELINUX|CONFIG_AUDIT|CONFIG_CC_OPTIMIZE_FOR_SIZE|CONFIG_JUMP_LABEL|CONFIG_KERNEL_LZ4|CONFIG_TCP_CONG_BBR|CONFIG_DEFAULT_BBR|CONFIG_NET_SCH_FQ|CONFIG_ADRENO_IDLER)" out/.config || true
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: primelte-kernel-v2
+          name: primelte-kernel
           path: |
-            PrimeLTE-Kernel-v2.0-LOS19.1.zip
+            PrimeLTE-Kernel-LOS19.1.zip
             out/arch/arm/boot/zImage
             out/arch/arm/boot/zImage-dtb
             out/arch/arm/boot/dts/msm8917-sec-j4primelte-sea-open-r06.dtb

@@ -4,7 +4,7 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=PrimeLTE Kernel v2.0 by FhDBro & smartworldarafath
+kernel.string=PrimeLTE Kernel by FhDBro & smartworldarafath
 do.devicecheck=1
 do.modules=0
 do.systemless=0
