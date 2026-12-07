@@ -3,14 +3,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="art/hero-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="art/hero-light.svg">
-  <img src="art/hero-dark.svg" alt="PrimeLTE Kernel for Samsung Galaxy J4+ (SM-J415F)" width="100%">
+  <img src="art/hero-dark.svg" alt="PrimeLTE Extreme Kernel for Samsung Galaxy J4+ (SM-J415F)" width="100%">
 </picture>
 
 <br><br>
 
 <p align="center">
-  <a href="https://github.com/J4Plus-Development/PrimeLTE-Kernel/releases">Releases</a> &bull;
-  <a href="#why-primelte-is-better-than-stock">Why PrimeLTE</a> &bull;
+  <a href="https://github.com/J4Plus-Development/PrimeLTE-Extreme-Kernel/releases">Releases</a> &bull;
+  <a href="#why-primelte-extreme-is-better-than-stock">Why PrimeLTE Extreme</a> &bull;
   <a href="#features">Features</a> &bull;
   <a href="#target-platform-and-compatibility">Compatibility</a> &bull;
   <a href="#installation">Installation</a> &bull;
@@ -38,13 +38,13 @@
 
 ## Overview
 
-**PrimeLTE Kernel** (`3.18.140-PrimeLTE`) is a Linux 3.18.140 custom kernel for the Samsung Galaxy J4+ (`SM-J415F` / `j4primelte`) running LineageOS 19.1 (Android 12.1). It builds on `J415-dev/android_kernel_samsung_msm8917` with upstream 3.18.121 to 3.18.140 patches, fixes real hardware limits on this device, and ships as a root-agnostic AnyKernel3 flashable zip (`PrimeLTE-Kernel-LOS19.1.zip`) with no bundled Magisk.
+**PrimeLTE Extreme Kernel** (`3.18.140-PrimeLTE-Extreme`) is a Linux 3.18.140 custom kernel for the Samsung Galaxy J4+ (`SM-J415F` / `j4primelte`) running LineageOS 19.1 (Android 12.1). It builds on `J415-dev/android_kernel_samsung_msm8917` with upstream 3.18.121 to 3.18.140 patches, fixes real hardware limits on this device, and ships as a root-agnostic AnyKernel3 flashable zip (`PrimeLTE-Extreme-Kernel-LOS19.1.zip`) with no bundled Magisk.
 
-## Why PrimeLTE is better than stock
+## Why PrimeLTE Extreme is better than stock
 
-The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, and driver bugs untouched on the 2 GB Snapdragon 425 J4+. PrimeLTE fixes those directly in kernel space:
+The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, and driver bugs untouched on the 2 GB Snapdragon 425 J4+. PrimeLTE Extreme fixes those directly in kernel space:
 
-| Area | Stock LineageOS 19.1 kernel | PrimeLTE Kernel | Practical impact |
+| Area | Stock LineageOS 19.1 kernel | PrimeLTE Extreme Kernel | Practical impact |
 | :--- | :--- | :--- | :--- |
 | Linux base | 3.18.120 | 3.18.140 upstream patches | Security and stability fixes |
 | CPU clock and idle floor | Jumps down to 960 MHz in ROM init, lacks 652.8 MHz UV step | Adds 652.8 MHz Corner-1 undervolted OPP up to 1497.6 MHz peak, `HZ=250`, `-O2` | Lower idle power draw and faster app launch response |
@@ -131,16 +131,16 @@ The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, an
 | Board device trees | `msm8917-sec-j4primelte-sea-open-r00..r06` (verified on `Rev06`) |
 | Target ROM | LineageOS 19.1 (Android 12.1) |
 | Root compatibility | Universal: no root required, works with any Magisk version or KernelSU |
-| Release string | `3.18.140-PrimeLTE` |
+| Release string | `3.18.140-PrimeLTE-Extreme` |
 
 ## Installation
 
-PrimeLTE Kernel does not include or modify Magisk. `anykernel3/anykernel.sh` dumps the device's current `boot` partition, unpacks only the header and `ramdisk.cpio` untouched (`magiskboot unpack -n -h`), inserts the compiled `zImage-dtb`, recalculates Android v0 header sizes and SHA-1 digest, and flashes cleanly back without recompressing the ARM32 kernel.
+PrimeLTE Extreme Kernel does not include or modify Magisk. `anykernel3/anykernel.sh` dumps the device's current `boot` partition, unpacks only the header and `ramdisk.cpio` untouched (`magiskboot unpack -n -h`), inserts the compiled `zImage-dtb`, recalculates Android v0 header sizes and SHA-1 digest, and flashes cleanly back without recompressing the ARM32 kernel.
 
-1. Download `PrimeLTE-Kernel-LOS19.1.zip` from [Releases](https://github.com/J4Plus-Development/PrimeLTE-Kernel/releases) or GitHub Actions artifacts (`primelte-kernel`).
+1. Download `PrimeLTE-Extreme-Kernel-LOS19.1.zip` from [Releases](https://github.com/J4Plus-Development/PrimeLTE-Extreme-Kernel/releases) or GitHub Actions artifacts (`primelte-extreme-kernel`).
 2. Reboot to TWRP Recovery on your Galaxy J4+.
 3. Back up your current `Boot` partition (`Backup` -> `Boot`) if you do not already have one.
-4. Select `Install`, choose `PrimeLTE-Kernel-LOS19.1.zip`, and swipe to flash.
+4. Select `Install`, choose `PrimeLTE-Extreme-Kernel-LOS19.1.zip`, and swipe to flash.
 5. Reboot System. Existing root (if installed) stays intact with no extra flashing needed.
 
 ## Building from source
@@ -148,13 +148,13 @@ PrimeLTE Kernel does not include or modify Magisk. `anykernel3/anykernel.sh` dum
 Compilation requires a case-sensitive Linux filesystem (`ext4`) and an ARM32 EABI GCC toolchain (built in CI with `arm-linux-gnueabi-` on Ubuntu 22.04):
 
 ```bash
-git clone https://github.com/J4Plus-Development/PrimeLTE-Kernel.git -b v2-dev
-cd PrimeLTE-Kernel
+git clone https://github.com/J4Plus-Development/PrimeLTE-Extreme-Kernel.git -b v2-dev
+cd PrimeLTE-Extreme-Kernel
 export CROSS_COMPILE=arm-linux-gnueabi-
 ./build.sh
 ```
 
-`build.sh` compiles `j4primelte_defconfig` into `out/`, asserts at least `0x80000` bytes of RAM headroom between `_end` + appended DTB and `ramdisk_addr` (`0x82000000`), and packages `PrimeLTE-Kernel-LOS19.1.zip`.
+`build.sh` compiles `j4primelte_defconfig` into `out/`, asserts at least `0x80000` bytes of RAM headroom between `_end` + appended DTB and `ramdisk_addr` (`0x82000000`), and packages `PrimeLTE-Extreme-Kernel-LOS19.1.zip`.
 
 ## Rollback
 
