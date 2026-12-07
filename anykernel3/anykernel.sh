@@ -4,7 +4,7 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=J4Plus Holistic Kernel v1.1.1 (LineageOS 19.1)
+kernel.string=J4Plus Ultimate v2 Kernel (3.18.140 / LOS 19.1)
 do.devicecheck=1
 do.modules=0
 do.systemless=0

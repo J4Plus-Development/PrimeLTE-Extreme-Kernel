@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLCHAIN_PREFIX="${CROSS_COMPILE:-arm-linux-androideabi-}"
 OUT_DIR="${OUT_DIR:-$ROOT_DIR/out}"
 PKG_DIR="$ROOT_DIR/anykernel3"
-ZIP_NAME="${ZIP_NAME:-J4Plus-Holistic-Kernel-v1.1.1-NEXTLEVEL-LOS19.1.zip}"
+ZIP_NAME="${ZIP_NAME:-J4Plus-Holistic-Kernel-v2.0-ULTIMATE-LOS19.1.zip}"
 
 make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$TOOLCHAIN_PREFIX" \
   HOSTCFLAGS="-fcommon -std=gnu11" LOCALVERSION= j4primelte_defconfig
@@ -13,19 +13,20 @@ make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$TOOLCHAIN_PREFIX" \
 make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$TOOLCHAIN_PREFIX" \
   HOSTCFLAGS="-fcommon -std=gnu11" LOCALVERSION= -j"$(nproc)"
 
+ZIMAGE="$OUT_DIR/arch/arm/boot/zImage"
 ZIMAGE_DTB="$OUT_DIR/arch/arm/boot/zImage-dtb"
-python3 - "$OUT_DIR/System.map" "$ZIMAGE_DTB" <<'PY'
-import sys
+python3 - "$OUT_DIR/System.map" "$ZIMAGE" "$ZIMAGE_DTB" <<'PY'
+import os, sys
 smap = {}
 with open(sys.argv[1]) as f:
     for line in f:
         p = line.split()
         if len(p) == 3 and p[2] in ("_text", "_end"):
             smap[p[2]] = int(p[0], 16)
-with open(sys.argv[2], "rb") as f:
+dtb_off = os.path.getsize(sys.argv[2])
+with open(sys.argv[3], "rb") as f:
     z = f.read()
-dtb_off = z.find(b"\xd0\x0d\xfe\xed", z.find(b"\x1f\x8b\x08"))
-assert dtb_off > 0, "Missing appended DTB"
+assert z[dtb_off:dtb_off + 4] == b"\xd0\x0d\xfe\xed", f"Missing appended DTB at offset {dtb_off}"
 phys_end = (smap["_end"] - smap["_text"]) + 0x80008000
 end_with_dtb = phys_end + (len(z) - dtb_off)
 headroom = 0x82000000 - end_with_dtb
