@@ -28,9 +28,9 @@
 </p>
 
 <p align="center">
-  <a href="#power-charging-and-sensors"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-charging.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-charging.svg"><img src="art/badges/dark/pill-charging.svg" alt="7.5W-8.5W Safe Charge" height="44"></picture></a>
+  <a href="#power-charging-and-sensors"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-charging.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-charging.svg"><img src="art/badges/dark/pill-charging.svg" alt="1550 / 1700mA TA" height="44"></picture></a>
   <a href="#memory-and-zram"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-zram.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-zram.svg"><img src="art/badges/dark/pill-zram.svg" alt="4-Stream LZ4 ZRAM" height="44"></picture></a>
-  <a href="#networking-and-storage"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-scheduler.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-scheduler.svg"><img src="art/badges/dark/pill-scheduler.svg" alt="Deadline + BBR" height="44"></picture></a>
+  <a href="#networking-and-storage"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-scheduler.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-scheduler.svg"><img src="art/badges/dark/pill-scheduler.svg" alt="Deadline eMMC I/O" height="44"></picture></a>
   <a href="COPYING"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-license.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-license.svg"><img src="art/badges/dark/pill-license.svg" alt="GPL-2.0" height="44"></picture></a>
 </p>
 
@@ -59,6 +59,31 @@ The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, an
 | Root compatibility | Standard image replacement | Lossless `zImage-dtb` swap keeping existing `ramdisk.cpio` intact | Works with no root, any Magisk version, or KernelSU |
 
 ## Features
+
+<div align="center">
+
+<p align="center">
+  <a href="#cpu-and-task-scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-kernel.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-kernel.svg"><img src="art/badges/dark/pill-kernel.svg" alt="Linux 3.18.140" height="44"></picture></a>
+  <a href="#cpu-and-task-scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-cpu.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-cpu.svg"><img src="art/badges/dark/pill-cpu.svg" alt="652.8MHz UV + 1.5GHz" height="44"></picture></a>
+  <a href="#cpu-and-task-scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-hmp.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-hmp.svg"><img src="art/badges/dark/pill-hmp.svg" alt="Latency-First HMP" height="44"></picture></a>
+  <a href="#adreno-308-gpu"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-gpu.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-gpu.svg"><img src="art/badges/dark/pill-gpu.svg" alt="650MHz Adreno 308" height="44"></picture></a>
+</p>
+
+<p align="center">
+  <a href="#memory-and-zram"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-zram.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-zram.svg"><img src="art/badges/dark/pill-zram.svg" alt="4-Stream LZ4 ZRAM" height="44"></picture></a>
+  <a href="#power-charging-and-sensors"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-charging.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-charging.svg"><img src="art/badges/dark/pill-charging.svg" alt="1550 / 1700mA TA" height="44"></picture></a>
+  <a href="#power-charging-and-sensors"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-sensor.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-sensor.svg"><img src="art/badges/dark/pill-sensor.svg" alt="STK3328 FIR=1 Fix" height="44"></picture></a>
+  <a href="#networking-and-storage"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-network.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-network.svg"><img src="art/badges/dark/pill-network.svg" alt="TCP BBR + FQ + TFO" height="44"></picture></a>
+</p>
+
+<p align="center">
+  <a href="#networking-and-storage"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-scheduler.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-scheduler.svg"><img src="art/badges/dark/pill-scheduler.svg" alt="Deadline eMMC I/O" height="44"></picture></a>
+  <a href="#cpu-and-task-scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-boot.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-boot.svg"><img src="art/badges/dark/pill-boot.svg" alt="LZ4 + FIXMAP Boot" height="44"></picture></a>
+  <a href="#security-and-cleanliness"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-security.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-security.svg"><img src="art/badges/dark/pill-security.svg" alt="KNOX / FIVE Stripped" height="44"></picture></a>
+  <a href="#installation"><picture><source media="(prefers-color-scheme: dark)" srcset="art/badges/dark/pill-magisk.svg"><source media="(prefers-color-scheme: light)" srcset="art/badges/light/pill-magisk.svg"><img src="art/badges/dark/pill-magisk.svg" alt="Root Agnostic" height="44"></picture></a>
+</p>
+
+</div>
 
 ### CPU and task scheduling
 
