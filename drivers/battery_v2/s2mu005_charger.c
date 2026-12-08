@@ -1410,6 +1410,7 @@ static void s2mu005_ivr_irq_work(struct work_struct *work)
 		return;
 	}
 
+	msleep(100);
 	ret = s2mu005_read_reg(charger->client, S2MU005_CHG_STATUS4, &ivr_state);
 	if (ret < 0) {
 		wake_unlock(&charger->ivr_wake_lock);
@@ -1419,6 +1420,12 @@ static void s2mu005_ivr_irq_work(struct work_struct *work)
 		return;
 	}
 	pr_info("%s: ivr_status 0x0C:0x%02x\n", __func__, ivr_state);
+	if (!(ivr_state & IVR_STATUS)) {
+		/* Transient Vbus dip recovered; avoid false AICL latch */
+		s2mu005_update_reg(charger->client, 0x01, 0 << IVR_M_SHIFT, S2MU005_IVR_M);
+		wake_unlock(&charger->ivr_wake_lock);
+		return;
+	}
 	mutex_lock(&charger->charger_mutex);
 
 	while (charger->cable_type != SEC_BATTERY_CABLE_NONE) {

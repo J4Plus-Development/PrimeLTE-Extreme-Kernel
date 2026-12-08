@@ -51,7 +51,7 @@ The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, an
 | CPU scheduler (HMP) | Power-aware task placement delays wakeups (`enable_power_aware=1`) | Latency-first placement (`enable_power_aware=0`), `SCHED_HRTICK=y` | Reduced UI jitter when switching apps |
 | Adreno 308 GPU | Capped at 598 MHz on `speed_bin 0` chips, starts at lower power level 3 | 650 MHz OPP enabled on all bins, starts at level 2 (`484.8 MHz`), `adreno_idler` off by default | Smoother transitions and scrolling |
 | Memory and ZRAM | `ZSWAP`, `FRONTSWAP`, and `VNSWAP` intercept pages ahead of `ZRAM` | Legacy swap layers removed, 4-stream `lz4` ZRAM with `dst_len` fix | Zero failed ZRAM writes and faster multitasking in 2 GB RAM |
-| Wall charging (`TA`) | Falls back to 1000 / 1200 mA limits (`~3.1W to 5W`) | Restores `1550 mA` input and `1700 mA` charge limits, screen-on SIOP `1200 / 1300 mA` | Faster wall charging while keeping stock 4350 mV and thermal cutoffs |
+| Wall charging (`TA`) | Falls back to 1000 / 1200 mA limits (`~3.1W to 5W`) | Restores `1550 mA` input and `1700 mA` charge limits (screen-on full speed, thermal cutoffs active) | Faster wall charging while keeping stock 4350 mV and thermal cutoffs |
 | Light / proximity sensor | `STK3328` averages 8 slow samples (`FIR=8`) and spams I2C gain writes | `STK_FIR_LEN=1`, I2C gain guard, clean initial far state | Faster auto-brightness and call wakeups |
 | Networking | `bic` congestion control and client-only TCP Fast Open | Backported Google `TCP BBR` + `fq` pacing + client/server `TFO` | Lower latency and steadiest throughput on Wi-Fi and LTE |
 | Storage scheduler | `cfq` default queue with debug logging overhead | `deadline` default (`read_expire=100ms`), `iostats`/`add_random` overhead trimmed | Quicker app reads and cold launches on eMMC |
@@ -107,7 +107,7 @@ The stock LineageOS 19.1 kernel leaves several hardware caps, swap conflicts, an
 
 ### Power, charging, and sensors
 
-- Restored TA wall-adapter (`0x3`) current limits in `drivers/battery_v2/` and device trees to `1550 mA` input / `1700 mA` fast charging (`current_group_12`), raised screen-on SIOP limit to `1200 mA` / `1300 mA`, and mapped cable `0x0` cleanly to `500 / 500 mA`.
+- Restored TA wall-adapter (`0x3`) current limits in `drivers/battery_v2/` and device trees to `1550 mA` input / `1700 mA` fast charging (`current_group_12`), raised screen-on SIOP to `1550 / 1700 mA` (throttling only on thermal limits), added a 100 ms `s2mu005` IVR debounce to avoid transient AICL latches, and mapped cable `0x0` cleanly to `500 / 500 mA`.
 - Fixed Samsung's off-by-one `sec_bat_parse_dt()` loop and added `SEC_BATTERY_CABLE_MAX` bounds guards while leaving stock `4350 mV` float voltage, MIVR, AICL, and thermal cutoffs unchanged.
 - Fixed `drivers/sensors/stk3328.c` ambient light and proximity driver: lowered `STK_FIR_LEN` from `8` to `1`, cleared FIR buffer on disable, prevented redundant gain I2C writes (`gain != 4` / `64`), and ensured clean initial `far` reporting.
 
